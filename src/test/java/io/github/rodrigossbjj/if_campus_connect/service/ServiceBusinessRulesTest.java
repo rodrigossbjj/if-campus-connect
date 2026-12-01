@@ -151,5 +151,61 @@ class ServiceBusinessRulesTest {
         assertThat(certificado.cargaHorariaTotal()).isEqualTo(2);
         assertThat(certificado.presencas()).hasSize(1);
     }
+
+    @Test
+    void deveImpedirInscricaoEmAtividadesComHorariosSobrepostos_EX02() {
+        Usuario org = usuarioService.buscarPorEmail("organizador@ifce.edu.br");
+        Usuario participante = usuarioService.cadastrarParticipante("Aluno EX02", "ex02@ifce.edu.br", "123456");
+        Categoria categoria = categoriaService.listarTodas().get(0);
+
+        Evento evento = new Evento();
+        evento.setTitulo("Evento Conflito");
+        evento.setDescricao("Descrição");
+        evento.setLocal("Campus");
+        evento.setDataInicio(LocalDate.now().plusDays(5));
+        evento.setDataFim(LocalDate.now().plusDays(6));
+        evento = eventoService.criar(evento, categoria.getId(), org.getId());
+        eventoService.publicar(evento.getId(), org.getId());
+
+        Atividade atv1 = new Atividade();
+        atv1.setTitulo("Atividade 14h-16h");
+        atv1.setTipo(TipoAtividade.PALESTRA);
+        atv1.setMinistrante("Prof. A");
+        atv1.setInicio(LocalDateTime.now().plusDays(5).withHour(14).withMinute(0));
+        atv1.setFim(LocalDateTime.now().plusDays(5).withHour(16).withMinute(0));
+        atv1.setCargaHoraria(2);
+        atv1.setVagas(20);
+        atv1 = atividadeService.criar(evento.getId(), atv1, org.getId());
+
+        Atividade atvSobreposta = new Atividade();
+        atvSobreposta.setTitulo("Atividade 15h-17h");
+        atvSobreposta.setTipo(TipoAtividade.OFICINA);
+        atvSobreposta.setMinistrante("Prof. B");
+        atvSobreposta.setInicio(LocalDateTime.now().plusDays(5).withHour(15).withMinute(0));
+        atvSobreposta.setFim(LocalDateTime.now().plusDays(5).withHour(17).withMinute(0));
+        atvSobreposta.setCargaHoraria(2);
+        atvSobreposta.setVagas(20);
+        atvSobreposta = atividadeService.criar(evento.getId(), atvSobreposta, org.getId());
+
+        Atividade atvAdjacente = new Atividade();
+        atvAdjacente.setTitulo("Atividade 16h-18h");
+        atvAdjacente.setTipo(TipoAtividade.MINICURSO);
+        atvAdjacente.setMinistrante("Prof. C");
+        atvAdjacente.setInicio(LocalDateTime.now().plusDays(5).withHour(16).withMinute(0));
+        atvAdjacente.setFim(LocalDateTime.now().plusDays(5).withHour(18).withMinute(0));
+        atvAdjacente.setCargaHoraria(2);
+        atvAdjacente.setVagas(20);
+        atvAdjacente = atividadeService.criar(evento.getId(), atvAdjacente, org.getId());
+
+        inscricaoService.inscrever(atv1.getId(), participante.getId());
+
+        Long sobrepostaId = atvSobreposta.getId();
+        assertThatThrownBy(() -> inscricaoService.inscrever(sobrepostaId, participante.getId()))
+                .isInstanceOf(RegraNegocioException.class);
+
+        // Horário adjacente (término 16h == início 16h) deve ser permitido
+        Inscricao inscricaoAdjacente = inscricaoService.inscrever(atvAdjacente.getId(), participante.getId());
+        assertThat(inscricaoAdjacente.getId()).isNotNull();
+    }
 }
 
