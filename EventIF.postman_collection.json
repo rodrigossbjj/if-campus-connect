@@ -1,0 +1,486 @@
+{
+  "info": {
+    "name": "EventIF — if-campus-connect",
+    "description": "Coleção Postman para testar todas as rotas do EventIF (Spring MVC + Thymeleaf + Spring Security 6).\n\nComo funciona o CSRF automaticamente:\n- Os requests GET de formulário/listagem (ex.: GET /login, GET /cadastro, GET /admin/painel) possuem um script em Tests que extrai o token `_csrf` do HTML e salva na variável `csrf_token`.\n- O Postman gerencia o cookie `JSESSIONID` automaticamente.\n- Basta executar um GET de página com formulário (ou GET /login) antes de enviar um POST.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8080" },
+    { "key": "csrf_token", "value": "" },
+    { "key": "evento_id", "value": "1" },
+    { "key": "atividade_id", "value": "1" },
+    { "key": "inscricao_id", "value": "1" },
+    { "key": "categoria_id", "value": "1" },
+    { "key": "usuario_id", "value": "3" }
+  ],
+  "item": [
+    {
+      "name": "1. Público (Visitante)",
+      "item": [
+        {
+          "name": "1.1 Listar eventos publicados (home)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/?page=0",
+              "host": ["{{base_url}}"],
+              "path": [""],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "categoriaId", "value": "{{categoria_id}}", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "1.2 Detalhes do evento e atividades",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const m = pm.response.text().match(/name=\"_csrf\" value=\"([^\"]+)\"/);",
+                  "if (m) pm.collectionVariables.set('csrf_token', m[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/eventos/{{evento_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Autenticação e Cadastro",
+      "item": [
+        {
+          "name": "2.1 Abrir página de cadastro (captura CSRF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const m = pm.response.text().match(/name=\"_csrf\" value=\"([^\"]+)\"/);",
+                  "if (m) pm.collectionVariables.set('csrf_token', m[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/cadastro"
+          }
+        },
+        {
+          "name": "2.2 Cadastrar novo participante",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/cadastro",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "nome", "value": "Aluno Teste Postman", "type": "text" },
+                { "key": "email", "value": "aluno.postman@ifce.edu.br", "type": "text" },
+                { "key": "senha", "value": "123456", "type": "text" },
+                { "key": "_csrf", "value": "{{csrf_token}}", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.3 Abrir página de login (captura CSRF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const m = pm.response.text().match(/name=\"_csrf\" value=\"([^\"]+)\"/);",
+                  "if (m) pm.collectionVariables.set('csrf_token', m[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/login"
+          }
+        },
+        {
+          "name": "2.4 Login como Participante",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/login",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "email", "value": "participante@ifce.edu.br", "type": "text" },
+                { "key": "password", "value": "part123", "type": "text" },
+                { "key": "_csrf", "value": "{{csrf_token}}", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.5 Login como Organizador",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/login",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "email", "value": "organizador@ifce.edu.br", "type": "text" },
+                { "key": "password", "value": "org123", "type": "text" },
+                { "key": "_csrf", "value": "{{csrf_token}}", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.6 Login como Admin",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/login",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "email", "value": "admin@ifce.edu.br", "type": "text" },
+                { "key": "password", "value": "admin123", "type": "text" },
+                { "key": "_csrf", "value": "{{csrf_token}}", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.7 Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/logout",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrf_token}}", "type": "text" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Participante",
+      "item": [
+        {
+          "name": "3.1 Inscrever-se em atividade",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/atividades/{{atividade_id}}/inscrever",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "eventoId", "value": "{{evento_id}}", "type": "text" },
+                { "key": "_csrf", "value": "{{csrf_token}}", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3.2 Minhas inscrições (captura CSRF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const m = pm.response.text().match(/name=\"_csrf\" value=\"([^\"]+)\"/);",
+                  "if (m) pm.collectionVariables.set('csrf_token', m[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/minhas-inscricoes"
+          }
+        },
+        {
+          "name": "3.3 Cancelar inscrição",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/inscricoes/{{inscricao_id}}/cancelar",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrf_token}}", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3.4 Certificado do evento",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/eventos/{{evento_id}}/certificado"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Organizador",
+      "item": [
+        {
+          "name": "4.1 Meus eventos (captura CSRF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const m = pm.response.text().match(/name=\"_csrf\" value=\"([^\"]+)\"/);",
+                  "if (m) pm.collectionVariables.set('csrf_token', m[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/organizador/eventos"
+          }
+        },
+        {
+          "name": "4.2 Formulário novo evento (captura CSRF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const m = pm.response.text().match(/name=\"_csrf\" value=\"([^\"]+)\"/);",
+                  "if (m) pm.collectionVariables.set('csrf_token', m[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/organizador/eventos/novo"
+          }
+        },
+        {
+          "name": "4.3 Criar evento",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/organizador/eventos",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "titulo", "value": "Simpósio de Computação", "type": "text" },
+                { "key": "categoriaId", "value": "{{categoria_id}}", "type": "text" },
+                { "key": "local", "value": "Auditório do IFCE", "type": "text" },
+                { "key": "dataInicio", "value": "2026-12-15", "type": "text" },
+                { "key": "dataFim", "value": "2026-12-17", "type": "text" },
+                { "key": "descricao", "value": "Evento criado via Postman", "type": "text" },
+                { "key": "_csrf", "value": "{{csrf_token}}", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.4 Formulário editar evento",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/organizador/eventos/{{evento_id}}/editar"
+          }
+        },
+        {
+          "name": "4.5 Atualizar evento",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/organizador/eventos/{{evento_id}}/editar",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "titulo", "value": "Simpósio de Computação (Atualizado)", "type": "text" },
+                { "key": "categoriaId", "value": "{{categoria_id}}", "type": "text" },
+                { "key": "local", "value": "Auditório Central", "type": "text" },
+                { "key": "dataInicio", "value": "2026-12-15", "type": "text" },
+                { "key": "dataFim", "value": "2026-12-17", "type": "text" },
+                { "key": "descricao", "value": "Descrição atualizada via Postman", "type": "text" },
+                { "key": "_csrf", "value": "{{csrf_token}}", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.6 Publicar evento",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/organizador/eventos/{{evento_id}}/publicar",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrf_token}}", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.7 Encerrar evento",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/organizador/eventos/{{evento_id}}/encerrar",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrf_token}}", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.8 Excluir evento",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/organizador/eventos/{{evento_id}}/excluir",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrf_token}}", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.9 Atividades do evento (captura CSRF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const m = pm.response.text().match(/name=\"_csrf\" value=\"([^\"]+)\"/);",
+                  "if (m) pm.collectionVariables.set('csrf_token', m[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/organizador/eventos/{{evento_id}}/atividades"
+          }
+        },
+        {
+          "name": "4.10 Criar atividade no evento",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/organizador/eventos/{{evento_id}}/atividades",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "titulo", "value": "Oficina de Docker", "type": "text" },
+                { "key": "tipo", "value": "OFICINA", "type": "text" },
+                { "key": "ministrante", "value": "Prof. Rodrigo", "type": "text" },
+                { "key": "inicio", "value": "2026-12-15T14:00", "type": "text" },
+                { "key": "fim", "value": "2026-12-15T17:00", "type": "text" },
+                { "key": "cargaHoraria", "value": "3", "type": "text" },
+                { "key": "vagas", "value": "40", "type": "text" },
+                { "key": "_csrf", "value": "{{csrf_token}}", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.11 Inscritos da atividade (captura CSRF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const m = pm.response.text().match(/name=\"_csrf\" value=\"([^\"]+)\"/);",
+                  "if (m) pm.collectionVariables.set('csrf_token', m[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/organizador/atividades/{{atividade_id}}/inscritos"
+          }
+        },
+        {
+          "name": "4.12 Registrar presenças na atividade",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/organizador/atividades/{{atividade_id}}/presencas",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "presentes", "value": "{{inscricao_id}}", "type": "text" },
+                { "key": "_csrf", "value": "{{csrf_token}}", "type": "text" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Administrador",
+      "item": [
+        {
+          "name": "5.1 Painel Admin (captura CSRF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const m = pm.response.text().match(/name=\"_csrf\" value=\"([^\"]+)\"/);",
+                  "if (m) pm.collectionVariables.set('csrf_token', m[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/admin/painel"
+          }
+        },
+        {
+          "name": "5.2 Criar categoria",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/admin/categorias",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "nome", "value": "Inteligência Artificial", "type": "text" },
+                { "key": "_csrf", "value": "{{csrf_token}}", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "5.3 Excluir categoria",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/admin/categorias/{{categoria_id}}/excluir",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrf_token}}", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "5.4 Conceder/Retirar perfil Organizador",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/admin/usuarios/{{usuario_id}}/organizador",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrf_token}}", "type": "text" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
