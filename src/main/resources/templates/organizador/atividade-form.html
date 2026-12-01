@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Editar Atividade')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-3">Editar Atividade — <span th:text="${evento.titulo}">Evento</span></h1>
+
+                    <form th:action="@{/organizador/atividades/{id}/editar(id=${atividadeForm.id})}"
+                          th:object="${atividadeForm}" method="post">
+                        <div class="mb-3">
+                            <label for="titulo" class="form-label">Título</label>
+                            <input type="text" id="titulo" th:field="*{titulo}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('titulo')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{titulo}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="tipo" class="form-label">Tipo</label>
+                            <select id="tipo" th:field="*{tipo}" class="form-select"
+                                    th:classappend="${#fields.hasErrors('tipo')} ? 'is-invalid'">
+                                <option th:each="t : ${tiposAtividade}" th:value="${t}" th:text="${t}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{tipo}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="ministrante" class="form-label">Ministrante</label>
+                            <input type="text" id="ministrante" th:field="*{ministrante}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('ministrante')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{ministrante}"></div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="inicio" class="form-label">Início</label>
+                                <input type="datetime-local" id="inicio" th:field="*{inicio}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('inicio')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{inicio}"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="fim" class="form-label">Término</label>
+                                <input type="datetime-local" id="fim" th:field="*{fim}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('fim')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{fim}"></div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="cargaHoraria" class="form-label">Carga horária (h)</label>
+                                <input type="number" id="cargaHoraria" th:field="*{cargaHoraria}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('cargaHoraria')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{cargaHoraria}"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="vagas" class="form-label">Vagas</label>
+                                <input type="number" id="vagas" th:field="*{vagas}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('vagas')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{vagas}"></div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <a th:href="@{/organizador/eventos/{id}/atividades(id=${evento.id})}"
+                               class="btn btn-outline-secondary">Cancelar</a>
+                            <button type="submit" class="btn btn-success">Salvar Alterações</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
+

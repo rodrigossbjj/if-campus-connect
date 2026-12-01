@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Meus Eventos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Meus Eventos</h1>
+        <a th:href="@{/organizador/eventos/novo}" class="btn btn-success">Novo Evento</a>
+    </div>
+
+    <div th:if="${eventos.empty}" class="alert alert-info">
+        Você ainda não cadastrou nenhum evento.
+    </div>
+
+    <div class="table-responsive bg-white rounded shadow-sm" th:if="${!eventos.empty}">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+            <tr>
+                <th>Título</th>
+                <th>Categoria</th>
+                <th>Período</th>
+                <th>Status</th>
+                <th class="text-end">Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="evento : ${eventos}">
+                <td class="fw-semibold" th:text="${evento.titulo}">Título</td>
+                <td th:text="${evento.categoria.nome}">Categoria</td>
+                <td class="small">
+                    <span th:text="${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')}">01/01</span>
+                    a
+                    <span th:text="${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}">02/01</span>
+                </td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${evento.status.name() == 'PUBLICADO'} ? 'bg-success' : (${evento.status.name() == 'ENCERRADO'} ? 'bg-secondary' : 'bg-warning text-dark')"
+                          th:text="${evento.status}">RASCUNHO</span>
+                </td>
+                <td class="text-end">
+                    <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                        <a th:href="@{/organizador/eventos/{id}/atividades(id=${evento.id})}"
+                           class="btn btn-outline-primary btn-sm">Atividades</a>
+                        <a th:href="@{/organizador/eventos/{id}/editar(id=${evento.id})}"
+                           class="btn btn-outline-secondary btn-sm">Editar</a>
+                        <form th:if="${evento.status.name() == 'RASCUNHO'}"
+                              th:action="@{/organizador/eventos/{id}/publicar(id=${evento.id})}" method="post">
+                            <button type="submit" class="btn btn-success btn-sm">Publicar</button>
+                        </form>
+                        <form th:if="${evento.status.name() == 'PUBLICADO'}"
+                              th:action="@{/organizador/eventos/{id}/encerrar(id=${evento.id})}" method="post">
+                            <button type="submit" class="btn btn-dark btn-sm">Encerrar</button>
+                        </form>
+                        <form th:action="@{/organizador/eventos/{id}/excluir(id=${evento.id})}" method="post">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Excluir</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
+

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inscritos e Presença')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="container py-4">
+    <div class="mb-3">
+        <a th:href="@{/organizador/eventos/{id}/atividades(id=${atividade.evento.id})}"
+           class="text-decoration-none text-success">&larr; Voltar para atividades</a>
+    </div>
+
+    <h1 class="h3 mb-1">Inscritos e Presença</h1>
+    <p class="text-muted mb-4" th:text="${atividade.titulo} + ' (' + ${atividade.evento.titulo} + ')'">Atividade</p>
+
+    <div th:if="${inscricoes.empty}" class="alert alert-info">
+        Nenhum participante inscrito nesta atividade até o momento.
+    </div>
+
+    <form th:if="${!inscricoes.empty}"
+          th:action="@{/organizador/atividades/{id}/presencas(id=${atividade.id})}"
+          method="post"
+          class="bg-white rounded shadow-sm p-3">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>Participante</th>
+                <th>E-mail</th>
+                <th>Data da Inscrição</th>
+                <th class="text-center">Presente</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="inscricao : ${inscricoes}">
+                <td th:text="${inscricao.usuario.nome}">Nome</td>
+                <td th:text="${inscricao.usuario.email}">email@ifce.edu.br</td>
+                <td class="small" th:text="${#temporals.format(inscricao.dataHora, 'dd/MM/yyyy HH:mm')}">01/01 10:00</td>
+                <td class="text-center">
+                    <input type="checkbox"
+                           class="form-check-input"
+                           name="presentes"
+                           th:value="${inscricao.id}"
+                           th:checked="${inscricao.presente}">
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="text-end">
+            <button type="submit" class="btn btn-success">Salvar Presenças</button>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
+
