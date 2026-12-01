@@ -42,6 +42,7 @@ public class InscricaoService {
         if (inscricaoRepository.existsByUsuarioIdAndAtividadeId(usuarioId, atividadeId)) {
             throw new RegraNegocioException("Você já está inscrito nesta atividade.");
         }
+        validarConflitoHorario(usuarioId, atividade);
         if (inscricaoRepository.countByAtividadeId(atividadeId) >= atividade.getVagas()) {
             throw new RegraNegocioException("Não há mais vagas disponíveis para esta atividade.");
         }
@@ -120,6 +121,23 @@ public class InscricaoService {
                 .sum();
 
         return new CertificadoDto(participante, evento, presencas, cargaHorariaTotal);
+    }
+
+    /**
+     * Impede inscrição em atividades com horários sobrepostos (EX02).
+     */
+    private void validarConflitoHorario(Long usuarioId, Atividade novaAtividade) {
+        List<Inscricao> inscricoesExistentes = inscricaoRepository.findByUsuarioIdOrderByDataHoraDesc(usuarioId);
+        for (Inscricao existente : inscricoesExistentes) {
+            Atividade outra = existente.getAtividade();
+            boolean sobrepoe = novaAtividade.getInicio().isBefore(outra.getFim())
+                    && novaAtividade.getFim().isAfter(outra.getInicio());
+            if (sobrepoe) {
+                throw new RegraNegocioException(
+                        "Você já está inscrito em outra atividade com horário sobreposto: " + outra.getTitulo() + "."
+                );
+            }
+        }
     }
 }
 
