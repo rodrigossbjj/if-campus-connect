@@ -86,7 +86,13 @@ Todas as configurações sensíveis ou dependentes de ambiente ficam documentada
 
 ## Usuários de teste
 
-*Os usuários iniciais de cada perfil (`ROLE_ADMIN`, `ROLE_ORGANIZADOR` e `ROLE_PARTICIPANTE`) serão listados aqui assim que a carga inicial de dados (RT04) for implementada.*
+A aplicação cria automaticamente na subida ([`DataInitializer`](src/main/java/io/github/rodrigossbjj/if_campus_connect/config/DataInitializer.java)) um usuário para cada perfil, além de 2 categorias e 2 eventos publicados com atividades:
+
+| Perfil | E-mail | Senha |
+|---|---|---|
+| Administrador (`ROLE_ADMIN`) | `admin@ifce.edu.br` | `admin123` |
+| Organizador (`ROLE_ORGANIZADOR`) | `organizador@ifce.edu.br` | `org123` |
+| Participante (`ROLE_PARTICIPANTE`) | `participante@ifce.edu.br` | `part123` |
 
 ---
 
