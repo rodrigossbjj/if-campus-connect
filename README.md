@@ -113,5 +113,7 @@ A aplicação adota arquitetura em camadas (`controller` → `service` → `repo
 
 ## Extras e status atual
 
-- **Status:** Estrutura inicial, Docker, Maven/Spring Boot 3.x, perfis de banco e diretrizes de desenvolvimento configurados.
-- **Extras implementados:** *a definir ao longo do desenvolvimento.*
+- **Status:** Todos os requisitos obrigatórios (`RF01–RF14`, `RN01–RN07`, `RS01–RS07`, `RI01–RI03`, `RT01–RT05`) implementados e validados com Docker + PostgreSQL 16 e testes automatizados.
+- **Extras implementados (até 1,0 ponto):**
+  - **EX02:** Impedir inscrição em atividades com horários sobrepostos (`InscricaoService.validarConflitoHorario`).
+  - **EX04:** Testes automatizados (JUnit) das regras de negócio (`ServiceBusinessRulesTest`, cobrindo `RN01–RN07` e `EX02`).
