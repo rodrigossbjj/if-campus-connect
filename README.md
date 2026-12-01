@@ -12,7 +12,7 @@ Desenvolvido na disciplina **Tópicos em Java para a Web** (2026.2), o **EventIF
 
 ## Vídeo explicativo
 
-- **Link:** *em produção — será publicado e adicionado aqui na entrega final.*
+- **Link:** https://www.youtube.com/watch?v=bHN-IfTW6PM
 
 ---
 
@@ -102,11 +102,12 @@ Pacote base: `io.github.rodrigossbjj.if_campus_connect`
 
 A aplicação adota arquitetura em camadas (`controller` → `service` → `repository`), mantendo regras de negócio e validações de acesso exclusivamente na camada de serviço e configuração de segurança:
 
-- `model` / `entity` — Entidades JPA e enums do domínio (`Usuario`, `Perfil`, `Categoria`, `Evento`, `Atividade`, `Inscricao`, `StatusEvento`, `TipoAtividade`)
-- `repository` — Interfaces Spring Data JPA (consultas derivadas e paginação)
-- `service` — Regras de negócio, validações de domínio e controle de propriedade
+- `model` — Entidades JPA e enums do domínio (`Usuario`, `Perfil`, `Categoria`, `Evento`, `Atividade`, `Inscricao`, `StatusEvento`, `TipoAtividade`)
+- `repository` — Interfaces Spring Data JPA (consultas derivadas, `@EntityGraph` e paginação)
+- `service` — Regras de negócio, validações de domínio e controle de propriedade (`service.exception` para exceções de negócio)
 - `controller` — Controladores Spring MVC retornando templates Thymeleaf
-- `config` — Configuração do Spring Security 6 e carga inicial de dados
+- `config` — Configuração do Spring Security 6 (`SecurityConfig`) e carga inicial de dados (`DataInitializer`)
+- `security` — `CustomUserDetailsService` para autenticação por e-mail
 - `dto` — Objetos de formulário e transferência com Bean Validation
 
 ---
