@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Acesso Negado (403)')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 text-center">
+            <div class="card shadow-sm border-0 p-5 bg-white">
+                <span class="display-3 fw-bold text-danger">403</span>
+                <h1 class="h3 mt-2 mb-3">Acesso Negado</h1>
+                <p class="text-muted mb-4">
+                    Você não tem permissão para acessar ou alterar este recurso.
+                </p>
+                <div class="d-flex justify-content-center gap-2">
+                    <a th:href="@{/}" class="btn btn-success">Voltar para o início</a>
+                    <a href="javascript:history.back()" class="btn btn-outline-secondary">Página anterior</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
+
