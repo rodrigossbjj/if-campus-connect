@@ -1,0 +1,5 @@
+INSERT INTO perfil (nome) VALUES
+    ('ROLE_PARTICIPANTE'),
+    ('ROLE_ORGANIZADOR'),
+    ('ROLE_ADMIN');
+
