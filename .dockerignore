@@ -1,0 +1,13 @@
+target/
+build/
+.git/
+.gitignore
+.env
+.env.local
+.idea/
+.vscode/
+docs/
+*.md
+docker-compose.yaml
+Dockerfile
+
